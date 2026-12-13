@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediLink — Patient Record Lookup</title>
+<!-- Prototype with fictional sample patients only. Powered by DataPulse. -->
+<style>
+:root{
+  --teal:#0F766E;--teal-d:#0B544F;--teal-l:#E3F4F1;--bg:#F3F9F8;--card:#fff;--ink:#12302D;--mute:#5E7A76;--line:#D8E8E5;
+  --red:#B42318;--red-l:#FDECEA;--amber:#B54708;--amber-l:#FEF3E2;--green:#157F3D;--green-l:#E4F6EA;--blue:#175CD3;--blue-l:#E8F0FE;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px;}
+header{background:linear-gradient(135deg,var(--teal-d),var(--teal));color:#fff;padding:14px 0;position:sticky;top:0;z-index:40;box-shadow:0 2px 14px rgba(0,0,0,.2);}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;}
+.brand b{font-size:19px;display:block;line-height:1.1;}
+.brand span{font-size:11.5px;opacity:.85;}
+.lang{display:flex;background:rgba(255,255,255,.18);border-radius:20px;padding:3px;}
+.lang button{border:none;background:none;color:#fff;font-weight:700;font-size:13px;padding:5px 14px;border-radius:16px;}
+.lang button.on{background:#fff;color:var(--teal-d);}
+main{padding:18px 0 60px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;}
+h2{font-size:17px;color:var(--teal-d);margin-bottom:12px;}
+h3{font-size:14px;color:var(--teal-d);margin-bottom:8px;}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin:12px 0 5px;}
+input,select{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none;}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.15);}
+#pid{font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.btn{border:none;border-radius:11px;padding:12px 18px;font-weight:800;}
+.btn.p{background:var(--teal);color:#fff;width:100%;margin-top:14px;font-size:15px;}
+.btn.p:hover{background:var(--teal-d);}
+.btn.s{background:#fff;border:1.5px solid var(--teal);color:var(--teal);padding:8px 14px;font-size:13px;}
+.demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.demo button{background:var(--teal-l);border:1px solid var(--line);color:var(--teal-d);padding:6px 12px;border-radius:16px;font-size:12.5px;font-weight:700;}
+.err{color:var(--red);font-size:13px;font-weight:700;margin-top:10px;min-height:18px;}
+.note{font-size:12px;color:var(--mute);margin-top:10px;}
+.alerts{margin-bottom:14px;display:grid;gap:8px;}
+.alert{background:var(--red-l);border:1px solid #F5B5AE;color:var(--red);border-radius:12px;padding:10px 13px;font-size:13.5px;font-weight:700;display:flex;gap:9px;align-items:flex-start;}
+.alert.w{background:var(--amber-l);border-color:#F6D49B;color:var(--amber);}
+.phead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.avatar{width:62px;height:62px;border-radius:50%;background:var(--teal-l);color:var(--teal-d);font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pinfo{flex:1;min-width:150px;}
+.pname{font-size:20px;font-weight:800;line-height:1.2;}
+.pmeta{font-size:13px;color:var(--mute);margin-top:2px;}
+.idtag{display:inline-block;background:var(--teal-l);color:var(--teal-d);font-weight:800;font-size:12px;padding:2px 10px;border-radius:10px;margin-top:5px;letter-spacing:.5px;}
+.blood{width:62px;height:62px;border-radius:16px;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+.blood b{font-size:22px;line-height:1;}
+.blood span{font-size:9.5px;opacity:.9;margin-top:3px;text-transform:uppercase;letter-spacing:.5px;}
+.tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0;padding-bottom:4px;}
+.tabs::-webkit-scrollbar{height:0;}
+.tab{white-space:nowrap;border:1.5px solid var(--line);background:#fff;color:var(--mute);padding:8px 14px;border-radius:18px;font-weight:700;font-size:13px;}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+.tab.em.on{background:var(--red);border-color:var(--red);}
+.pane{display:none;}
+.pane.on{display:block;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+@media(max-width:520px){.grid{grid-template-columns:1fr;}}
+.f{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.v{font-size:14.5px;font-weight:600;margin-top:1px;word-break:break-word;}
+.full{grid-column:1/-1;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{background:var(--blue-l);color:var(--blue);font-weight:700;font-size:13px;padding:5px 12px;border-radius:14px;}
+.chip.r{background:var(--red-l);color:var(--red);}
+.chip.a{background:var(--amber-l);color:var(--amber);}
+.chip.g{background:var(--green-l);color:var(--green);}
+.link{background:none;border:none;color:var(--teal);font-weight:800;font-size:12.5px;margin-left:8px;}
+.tl{position:relative;padding-left:20px;border-left:2.5px solid var(--line);margin-left:6px;}
+.tli{position:relative;padding-bottom:16px;}
+.tli:last-child{padding-bottom:0;}
+.tli::before{content:"";position:absolute;left:-27.5px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2.5px solid #fff;box-shadow:0 0 0 1.5px var(--teal);}
+.tli.surgery::before{background:var(--red);box-shadow:0 0 0 1.5px var(--red);}
+.tli.diag::before{background:var(--amber);box-shadow:0 0 0 1.5px var(--amber);}
+.tld{font-size:12px;color:var(--mute);font-weight:700;}
+.tlt{font-size:14.5px;font-weight:700;}
+.tls{font-size:12.5px;color:var(--mute);}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:9px;margin-left:6px;text-transform:uppercase;letter-spacing:.4px;background:var(--teal-l);color:var(--teal-d);vertical-align:middle;}
+.badge.surgery{background:var(--red-l);color:var(--red);}
+.badge.diag{background:var(--amber-l);color:var(--amber);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;padding:6px 6px;border-bottom:1.5px solid var(--line);}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.tw{overflow-x:auto;}
+.flag{font-weight:800;font-size:12px;padding:2px 9px;border-radius:10px;white-space:nowrap;}
+.flag.ok{background:var(--green-l);color:var(--green);}
+.flag.hi{background:var(--red-l);color:var(--red);}
+.flag.lo{background:var(--amber-l);color:var(--amber);}
+.vit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.vit div{background:var(--teal-l);border-radius:12px;padding:10px;text-align:center;}
+.vit b{display:block;font-size:18px;color:var(--teal-d);}
+.vit span{font-size:11px;color:var(--mute);font-weight:700;}
+.em-card{border:2.5px solid var(--red);border-radius:16px;overflow:hidden;background:#fff;}
+.em-top{background:var(--red);color:#fff;padding:12px 16px;font-weight:900;letter-spacing:.8px;display:flex;justify-content:space-between;align-items:center;}
+.em-body{padding:16px;display:grid;gap:14px;}
+.em-blood{font-size:46px;font-weight:900;color:var(--red);line-height:1;}
+.empty{color:var(--mute);font-size:13.5px;padding:8px 0;}
+footer{text-align:center;font-size:11.5px;color:var(--mute);padding:10px 16px 28px;max-width:820px;margin:0 auto;}
+footer b{color:var(--teal);}
+.hidden{display:none!important;}
+.welcome{min-height:calc(100vh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px;gap:14px;animation:fade .6s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wlogo{width:96px;height:96px;border-radius:28px;background:linear-gradient(135deg,var(--teal-d),var(--teal));color:#fff;font-size:62px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(15,118,110,.35);}
+.wname{font-size:36px;font-weight:900;color:var(--teal-d);line-height:1.1;}
+.whi{font-size:18px;color:var(--mute);font-weight:700;margin-top:-6px;}
+.wverse{max-width:420px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:14px 6px;margin-top:8px;}
+.wverse b{display:block;font-size:20px;color:var(--teal-d);line-height:1.6;}
+.wverse span{display:block;font-size:13.5px;color:var(--mute);margin-top:4px;font-style:italic;}
+.welcome .btn.p{max-width:320px;margin-top:18px;}
+@media(prefers-reduced-motion:reduce){.welcome{animation:none}}
+.back{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--teal);color:var(--teal-d);font-weight:800;font-size:14px;padding:9px 16px;border-radius:12px;margin-bottom:14px;}
+.back:hover{background:var(--teal-l);}
+.brand{cursor:pointer;}
+@media print{
+  header,#search,.tabs,.tools,footer,.link,.back{display:none!important;}
+  body{background:#fff;}
+  .pane{display:block!important;margin-bottom:12px;}
+  .card{break-inside:avoid;border-color:#bbb;}
+  .printonly{display:block!important;}
+}
+.printonly{display:none;font-size:12px;color:#444;margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hrow">
+    <div class="brand" onclick="newSearch()" role="button" tabindex="0" aria-label="Home">
+      <div class="logo">+</div>
+      <div><b>MediLink</b><span data-i="tag">Patient records, one ID away</span></div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="b-en" class="on" onclick="setLang('en')">EN</button>
+      <button id="b-hi" onclick="setLang('hi')">हिं</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="welcome" id="welcome">
+    <div class="wlogo">+</div>
+    <div class="wname">MediLink</div>
+    <div class="whi">मेडीलिंक</div>
+    <div class="wverse"><b lang="sa">सर्वे भवन्तु सुखिनः ।<br>सर्वे सन्तु निरामयाः ॥</b><span data-i="wVerse">May all be happy. May all be free from illness.</span></div>
+    <button class="btn p" onclick="enter()" data-i="wStart">Get started</button>
+  </section>
+
+  <section class="card hidden" id="search">
+    <h2 data-i="searchTitle">Find patient record</h2>
+    <label for="pid" data-i="idLabel">Patient ID</label>
+    <input id="pid" autocomplete="off" inputmode="text" maxlength="10" data-ip="idPh" placeholder="MED-100234"/>
+    <label for="reason" data-i="reasonLabel">Reason for access</label>
+    <select id="reason">
+      <option value="" data-i="r_pick">Select a reason…</option>
+      <option value="treat" data-i="r_treat">Treatment / consultation</option>
+      <option value="emer" data-i="r_emer">Emergency</option>
+      <option value="admit" data-i="r_admit">Admission / billing</option>
+      <option value="lab" data-i="r_lab">Lab / diagnostics</option>
+    </select>
+    <button class="btn p" onclick="doSearch()" data-i="fetch">Fetch record</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="f" style="margin-top:6px" data-i="demoIds">Demo IDs (tap to fill)</div>
+    <div class="demo" id="demo"></div>
+    <div id="recentWrap" class="hidden"><div class="f" style="margin-top:12px" data-i="recent">Recently viewed (tap to fill)</div><div class="demo" id="recent"></div></div>
+    <div class="note" data-i="privacyNote">Every lookup is recorded in the access log with the reason you choose.</div>
+  </section>
+
+  <div id="result" class="hidden"></div>
+
+</main>
+
+<footer>
+  <div data-i="disclaimer">Demo with fictional patients. Not a medical device. A real deployment needs staff login, patient consent, encryption and audit controls.</div>
+  <div style="margin-top:6px">© 2026 MediLink prototype • <span data-i="poweredBy">Powered by</span> <b>DataPulse</b></div>
+</footer>
+
+<script>
+// ───────────────────────── TRANSLATIONS ─────────────────────────
+var T={
+en:{
+ tag:'Patient records, one ID away',searchTitle:'Find patient record',idLabel:'Patient ID',idPh:'MED-100234',
+ reasonLabel:'Reason for access',r_pick:'Select a reason…',r_treat:'Treatment / consultation',r_emer:'Emergency',r_admit:'Admission / billing',r_lab:'Lab / diagnostics',
+ fetch:'Fetch record',demoIds:'Demo IDs (tap to fill)',privacyNote:'Every lookup is recorded in the access log with the reason you choose.',
+ disclaimer:'Demo with fictional patients. Not a medical device. A real deployment needs staff login, patient consent, encryption and audit controls.',poweredBy:'Powered by',
+ errReason:'Please choose a reason for access.',errFormat:'Enter an ID in this format: MED-100234',errNone:'No record found for this ID.',
+ tabOverview:'Overview',tabEmergency:'Emergency card',tabHistory:'History',tabMeds:'Medicines',tabReports:'Reports',tabLog:'Access log',
+ personal:'Personal details',name:'Full name',dob:'Date of birth',age:'Age',yrs:'yrs',gender:'Gender',male:'Male',female:'Female',blood:'Blood group',
+ phone:'Phone',show:'Show',hide:'Hide',address:'Address',emergencyContact:'Emergency contact',guardian:'Guardian',insurance:'Insurance',
+ allergies:'Allergies',noAllergy:'No known allergies',conditions:'Ongoing conditions',nextAppt:'Next appointment',
+ sev_severe:'Severe',sev_moderate:'Moderate',sev_mild:'Mild',
+ histTitle:'Medical history',tp_diag:'Diagnosis',tp_surg:'Surgery',tp_visit:'Visit',
+ medsTitle:'Current medicines',med:'Medicine',dose:'Dose',when:'When',noMeds:'No regular medicines.',
+ f_once:'Once daily (morning)',f_twice:'Twice daily',f_night:'At night',f_prn:'Only when needed',
+ vitals:'Latest vitals',bp:'Blood pressure',pulse:'Pulse (bpm)',weight:'Weight (kg)',
+ labs:'Recent lab results',test:'Test',result:'Result',range:'Normal range',status:'Status',normal:'Normal',high:'High',low:'Low',
+ trend:'Trend',vacc:'Vaccinations',vaccName:'Vaccine',given:'Given on',
+ logTitle:'Access log',time:'Time',who:'Accessed by',reason:'Reason',logNote:'Entries are saved on this device for the demo.',
+ wSub:'Patient records, one ID away',wVerse:'May all be happy. May all be free from illness.',wStart:'Get started',print:'Print summary',newSearch:'New search',back:'Back to search',recent:'Recently viewed (tap to fill)',lastUpdated:'Record last updated',
+ emTitle:'EMERGENCY INFO',emAllergy:'Allergies',emCond:'Conditions',emMeds:'Current medicines',emContact:'Call emergency contact',
+ desk:'Front desk (demo)',doctor:'Doctor',printedOn:'Printed on'
+},
+hi:{
+ tag:'मरीज़ का रिकॉर्ड, बस एक ID से',searchTitle:'मरीज़ का रिकॉर्ड खोजें',idLabel:'मरीज़ ID',idPh:'MED-100234',
+ reasonLabel:'रिकॉर्ड देखने का कारण',r_pick:'कारण चुनें…',r_treat:'इलाज / परामर्श',r_emer:'आपातकाल',r_admit:'भर्ती / बिलिंग',r_lab:'लैब / जाँच',
+ fetch:'रिकॉर्ड प्राप्त करें',demoIds:'डेमो ID (भरने के लिए दबाएँ)',privacyNote:'हर खोज आपके चुने कारण के साथ एक्सेस लॉग में दर्ज होती है।',
+ disclaimer:'यह काल्पनिक मरीज़ों वाला डेमो है। यह कोई चिकित्सा उपकरण नहीं है। असली उपयोग के लिए स्टाफ लॉगिन, मरीज़ की सहमति, एन्क्रिप्शन और ऑडिट नियंत्रण ज़रूरी हैं।',poweredBy:'संचालित',
+ errReason:'कृपया रिकॉर्ड देखने का कारण चुनें।',errFormat:'ID इस रूप में लिखें: MED-100234',errNone:'इस ID के लिए कोई रिकॉर्ड नहीं मिला।',
+ tabOverview:'सारांश',tabEmergency:'आपातकालीन कार्ड',tabHistory:'इतिहास',tabMeds:'दवाइयाँ',tabReports:'रिपोर्ट',tabLog:'एक्सेस लॉग',
+ personal:'व्यक्तिगत विवरण',name:'पूरा नाम',dob:'जन्म तिथि',age:'आयु',yrs:'वर्ष',gender:'लिंग',male:'पुरुष',female:'महिला',blood:'रक्त समूह',
+ phone:'फ़ोन',show:'दिखाएँ',hide:'छिपाएँ',address:'पता',emergencyContact:'आपातकालीन संपर्क',guardian:'अभिभावक',insurance:'बीमा',
+ allergies:'एलर्जी',noAllergy:'कोई ज्ञात एलर्जी नहीं',conditions:'चल रही बीमारियाँ',nextAppt:'अगली अपॉइंटमेंट',
+ sev_severe:'गंभीर',sev_moderate:'मध्यम',sev_mild:'हल्की',
+ histTitle:'चिकित्सा इतिहास',tp_diag:'निदान',tp_surg:'सर्जरी',tp_visit:'विज़िट',
+ medsTitle:'वर्तमान दवाइयाँ',med:'दवा',dose:'मात्रा',when:'कब',noMeds:'कोई नियमित दवा नहीं।',
+ f_once:'दिन में एक बार (सुबह)',f_twice:'दिन में दो बार',f_night:'रात को',f_prn:'ज़रूरत पड़ने पर',
+ vitals:'ताज़ा वाइटल्स',bp:'रक्तचाप',pulse:'नाड़ी (बीपीएम)',weight:'वज़न (किग्रा)',
+ labs:'हाल की लैब रिपोर्ट',test:'जाँच',result:'परिणाम',range:'सामान्य सीमा',status:'स्थिति',normal:'सामान्य',high:'अधिक',low:'कम',
+ trend:'रुझान',vacc:'टीकाकरण',vaccName:'टीका',given:'तिथि',
+ logTitle:'एक्सेस लॉग',time:'समय',who:'किसने देखा',reason:'कारण',logNote:'डेमो के लिए प्रविष्टियाँ इसी डिवाइस पर सेव होती हैं।',
+ wSub:'मरीज़ का रिकॉर्ड, बस एक ID से',wVerse:'सभी सुखी हों, सभी रोगमुक्त हों।',wStart:'शुरू करें',print:'सारांश प्रिंट करें',newSearch:'नई खोज',back:'खोज पर वापस जाएँ',recent:'हाल में देखे गए (भरने के लिए दबाएँ)',lastUpdated:'रिकॉर्ड अंतिम बार अपडेट',
+ emTitle:'आपातकालीन जानकारी',emAllergy:'एलर्जी',emCond:'बीमारियाँ',emMeds:'वर्तमान दवाइयाँ',emContact:'आपातकालीन संपर्क को कॉल करें',
+ desk:'फ्रंट डेस्क (डेमो)',doctor:'डॉक्टर',printedOn:'प्रिंट की तारीख'
+}};
+
+// ───────────────────────── SAMPLE DATA (FICTIONAL) ─────────────────────────
+var DB={
+'MED-100234':{
+ id:'MED-100234',name:{en:'Anita Verma',hi:'अनीता वर्मा'},dob:'1984-03-12',sex:'F',blood:'B+',phone:'90000 00001',
+ address:{en:'Flat 204, Shanti Apartments, Sector 9, Karimnagar, Telangana 505001',hi:'फ्लैट 204, शांति अपार्टमेंट्स, सेक्टर 9, करीमनगर, तेलंगाना 505001'},
+ contact:{name:{en:'Rohit Verma',hi:'रोहित वर्मा'},rel:{en:'Husband',hi:'पति'},phone:'90000 00002'},
+ insurance:'Sample Health Cover • SH-0000-1234 (demo)',updated:'2026-11-18',
+ alerts:[{lv:'r',en:'Severe penicillin allergy — avoid all penicillin-class antibiotics',hi:'पेनिसिलिन से गंभीर एलर्जी — पेनिसिलिन श्रेणी की कोई एंटीबायोटिक न दें'}],
+ allergies:[{en:'Penicillin',hi:'पेनिसिलिन',sev:'severe',rx:{en:'Rash, breathing difficulty',hi:'चकत्ते, साँस लेने में तकलीफ़'}},{en:'Dust',hi:'धूल',sev:'mild',rx:{en:'Sneezing',hi:'छींकें'}}],
+ conditions:[{en:'Type 2 diabetes',hi:'टाइप 2 मधुमेह'},{en:'Hypertension',hi:'उच्च रक्तचाप'}],
+ meds:[{n:'Metformin',d:'500 mg',f:'f_twice'},{n:'Amlodipine',d:'5 mg',f:'f_once'}],
+ hist:[
+  {d:'2026-11-05',t:'visit',en:'Diabetes follow-up — sugar levels improving',hi:'मधुमेह फॉलो-अप — शुगर स्तर में सुधार',doc:'Dr. S. Rao'},
+  {d:'2023-06-14',t:'surgery',en:'Appendectomy (laparoscopic), uneventful recovery',hi:'अपेंडिक्स की सर्जरी (लैप्रोस्कोपिक), रिकवरी सामान्य',doc:'Dr. K. Menon'},
+  {d:'2021-08-20',t:'diag',en:'Diagnosed with hypertension, started Amlodipine',hi:'उच्च रक्तचाप का निदान, एम्लोडिपिन शुरू',doc:'Dr. S. Rao'},
+  {d:'2019-02-10',t:'diag',en:'Diagnosed with type 2 diabetes, started Metformin',hi:'टाइप 2 मधुमेह का निदान, मेटफॉर्मिन शुरू',doc:'Dr. S. Rao'}],
+ vitals:{bp:'132/84',pulse:78,weight:68},
+ labs:[{t:{en:'HbA1c',hi:'HbA1c'},v:7.4,u:'%',lo:4.0,hi:5.6,tr:[8.6,8.1,7.8,7.6,7.4]},{t:{en:'Fasting glucose',hi:'फास्टिंग ग्लूकोज़'},v:138,u:'mg/dL',lo:70,hi:100,tr:[162,150,145,141,138]},{t:{en:'Creatinine',hi:'क्रिएटिनिन'},v:0.8,u:'mg/dL',lo:0.6,hi:1.1},{t:{en:'Hemoglobin',hi:'हीमोग्लोबिन'},v:12.1,u:'g/dL',lo:12,hi:15}],
+ vacc:[{n:{en:'COVID-19 booster',hi:'कोविड-19 बूस्टर'},d:'2023-01-18'},{n:{en:'Tetanus (Td)',hi:'टिटनेस (Td)'},d:'2022-05-09'},{n:{en:'Hepatitis B (complete)',hi:'हेपेटाइटिस बी (पूर्ण)'},d:'2015-09-01'}],
+ next:{d:'2027-01-08',doc:'Dr. S. Rao',dept:{en:'Diabetology',hi:'मधुमेह विभाग'}}
+},
+'MED-100235':{
+ id:'MED-100235',name:{en:'Rajesh Kumar Singh',hi:'राजेश कुमार सिंह'},dob:'1958-09-25',sex:'M',blood:'O-',phone:'90000 00003',
+ address:{en:'H.No. 12-4-88, Gandhi Nagar, Warangal, Telangana 506002',hi:'मकान नं. 12-4-88, गांधी नगर, वारंगल, तेलंगाना 506002'},
+ contact:{name:{en:'Pooja Singh',hi:'पूजा सिंह'},rel:{en:'Daughter',hi:'बेटी'},phone:'90000 00004'},
+ insurance:'Sample Senior Cover • SS-0000-5678 (demo)',updated:'2026-12-02',
+ alerts:[{lv:'r',en:'On blood thinners (Aspirin + Clopidogrel) — bleeding risk, inform before any procedure',hi:'ब्लड थिनर (एस्पिरिन + क्लोपिडोग्रेल) पर — रक्तस्राव का जोखिम, किसी भी प्रक्रिया से पहले बताएँ'},{lv:'w',en:'Rare blood group O-negative — arrange donors early if surgery planned',hi:'दुर्लभ रक्त समूह O-निगेटिव — सर्जरी हो तो पहले से डोनर तैयार रखें'}],
+ allergies:[],
+ conditions:[{en:'Coronary artery disease (stent placed 2020)',hi:'कोरोनरी आर्टरी रोग (2020 में स्टेंट)'},{en:'High cholesterol',hi:'उच्च कोलेस्ट्रॉल'}],
+ meds:[{n:'Aspirin',d:'75 mg',f:'f_once'},{n:'Clopidogrel',d:'75 mg',f:'f_once'},{n:'Atorvastatin',d:'20 mg',f:'f_night'}],
+ hist:[
+  {d:'2026-12-02',t:'visit',en:'Cardiology review — stable, continue medicines',hi:'हृदय रोग समीक्षा — स्थिति स्थिर, दवाइयाँ जारी रखें',doc:'Dr. A. Khan'},
+  {d:'2020-03-17',t:'surgery',en:'Angioplasty with one stent',hi:'एंजियोप्लास्टी, एक स्टेंट',doc:'Dr. A. Khan'},
+  {d:'2020-03-10',t:'diag',en:'Coronary artery disease diagnosed after chest pain',hi:'सीने में दर्द के बाद कोरोनरी आर्टरी रोग का निदान',doc:'Dr. A. Khan'}],
+ vitals:{bp:'124/80',pulse:68,weight:74},
+ labs:[{t:{en:'LDL cholesterol',hi:'LDL कोलेस्ट्रॉल'},v:92,u:'mg/dL',lo:0,hi:100,tr:[140,118,104,96,92]},{t:{en:'Hemoglobin',hi:'हीमोग्लोबिन'},v:13.5,u:'g/dL',lo:13,hi:17},{t:{en:'Creatinine',hi:'क्रिएटिनिन'},v:1.0,u:'mg/dL',lo:0.7,hi:1.3}],
+ vacc:[{n:{en:'Influenza (annual)',hi:'इन्फ्लुएंज़ा (वार्षिक)'},d:'2026-10-05'},{n:{en:'COVID-19 booster',hi:'कोविड-19 बूस्टर'},d:'2023-02-11'},{n:{en:'Pneumococcal',hi:'न्यूमोकोकल'},d:'2021-11-20'}],
+ next:{d:'2027-03-04',doc:'Dr. A. Khan',dept:{en:'Cardiology',hi:'हृदय रोग विभाग'}}
+},
+'MED-100236':{
+ id:'MED-100236',name:{en:'Meera Reddy',hi:'मीरा रेड्डी'},dob:'1996-07-02',sex:'F',blood:'A+',phone:'90000 00005',
+ address:{en:'Plot 31, Srinagar Colony, Nizamabad, Telangana 503001',hi:'प्लॉट 31, श्रीनगर कॉलोनी, निज़ामाबाद, तेलंगाना 503001'},
+ contact:{name:{en:'Karthik Reddy',hi:'कार्तिक रेड्डी'},rel:{en:'Husband',hi:'पति'},phone:'90000 00006'},
+ insurance:'Sample Maternity Cover • SM-0000-9012 (demo)',updated:'2026-12-08',
+ alerts:[{lv:'w',en:'Pregnant (24 weeks) — check drug safety before prescribing',hi:'गर्भवती (24 सप्ताह) — दवा लिखने से पहले सुरक्षा जाँचें'},{lv:'w',en:'Allergic to sulfa drugs',hi:'सल्फा दवाओं से एलर्जी'}],
+ allergies:[{en:'Sulfa drugs',hi:'सल्फा दवाइयाँ',sev:'moderate',rx:{en:'Skin rash',hi:'त्वचा पर चकत्ते'}}],
+ conditions:[{en:'Pregnancy — second trimester (24 weeks)',hi:'गर्भावस्था — दूसरी तिमाही (24 सप्ताह)'},{en:'Mild anaemia',hi:'हल्का एनीमिया'}],
+ meds:[{n:'Iron + Folic acid',d:'1 tablet',f:'f_once'},{n:'Calcium',d:'500 mg',f:'f_night'}],
+ hist:[
+  {d:'2026-12-08',t:'visit',en:'Antenatal check-up — baby growth normal',hi:'प्रसवपूर्व जाँच — शिशु की वृद्धि सामान्य',doc:'Dr. L. Iyer'},
+  {d:'2026-09-20',t:'diag',en:'Pregnancy confirmed, mild anaemia noted',hi:'गर्भावस्था की पुष्टि, हल्का एनीमिया पाया गया',doc:'Dr. L. Iyer'}],
+ vitals:{bp:'110/70',pulse:84,weight:61},
+ labs:[{t:{en:'Hemoglobin',hi:'हीमोग्लोबिन'},v:10.2,u:'g/dL',lo:11,hi:14,tr:[9.1,9.6,9.9,10.2]},{t:{en:'Fasting glucose',hi:'फास्टिंग ग्लूकोज़'},v:84,u:'mg/dL',lo:70,hi:95}],
+ vacc:[{n:{en:'Tetanus toxoid (dose 1)',hi:'टिटनेस टॉक्सॉइड (खुराक 1)'},d:'2026-10-12'},{n:{en:'Tetanus toxoid (dose 2)',hi:'टिटनेस टॉक्सॉइड (खुराक 2)'},d:'2026-11-14'}],
+ next:{d:'2027-01-05',doc:'Dr. L. Iyer',dept:{en:'Obstetrics',hi:'प्रसूति विभाग'}}
+},
+'MED-100237':{
+ id:'MED-100237',name:{en:'Aarav Sharma',hi:'आरव शर्मा'},dob:'2018-04-10',sex:'M',blood:'B-',phone:'90000 00007',child:true,
+ address:{en:'Door 7-2-14, Hanuman Nagar, Adilabad, Telangana 504001',hi:'द्वार 7-2-14, हनुमान नगर, आदिलाबाद, तेलंगाना 504001'},
+ contact:{name:{en:'Neha Sharma',hi:'नेहा शर्मा'},rel:{en:'Mother',hi:'माँ'},phone:'90000 00008'},
+ insurance:'Sample Family Floater • SF-0000-3456 (demo)',updated:'2026-10-22',
+ alerts:[{lv:'r',en:'Severe peanut allergy — keep adrenaline auto-injector available',hi:'मूँगफली से गंभीर एलर्जी — एड्रेनालाईन ऑटो-इंजेक्टर तैयार रखें'}],
+ allergies:[{en:'Peanuts',hi:'मूँगफली',sev:'severe',rx:{en:'Swelling, breathing difficulty',hi:'सूजन, साँस लेने में तकलीफ़'}}],
+ conditions:[{en:'Mild intermittent asthma',hi:'हल्का रुक-रुक कर होने वाला दमा'}],
+ meds:[{n:'Salbutamol inhaler',d:'2 puffs',f:'f_prn'}],
+ hist:[
+  {d:'2026-10-22',t:'visit',en:'Asthma review — no night symptoms this season',hi:'दमा की समीक्षा — इस मौसम में रात के लक्षण नहीं',doc:'Dr. P. Joshi'},
+  {d:'2024-02-03',t:'diag',en:'Peanut allergy confirmed after reaction',hi:'प्रतिक्रिया के बाद मूँगफली की एलर्जी की पुष्टि',doc:'Dr. P. Joshi'},
+  {d:'2022-11-15',t:'diag',en:'Asthma diagnosed after recurrent wheeze',hi:'बार-बार घरघराहट के बाद दमा का निदान',doc:'Dr. P. Joshi'}],
+ vitals:{bp:'96/60',pulse:92,weight:21},
+ labs:[{t:{en:'Hemoglobin',hi:'हीमोग्लोबिन'},v:12.8,u:'g/dL',lo:11.5,hi:14.5}],
+ vacc:[{n:{en:'MMR (2 doses)',hi:'एमएमआर (2 खुराक)'},d:'2019-07-12'},{n:{en:'DPT booster',hi:'डीपीटी बूस्टर'},d:'2023-05-04'},{n:{en:'Typhoid conjugate',hi:'टाइफाइड कंजुगेट'},d:'2021-03-22'}],
+ next:{d:'2027-04-14',doc:'Dr. P. Joshi',dept:{en:'Paediatrics',hi:'बाल रोग विभाग'}}
+}
+};
+
+// ───────────────────────── STATE & HELPERS ─────────────────────────
+var lang='en', cur=null, tab='overview', showPhone=false, logs=[];
+try{ logs=JSON.parse(localStorage.getItem('ml_log')||'[]'); }catch(e){ logs=[]; }
+
+function $(i){return document.getElementById(i);}
+function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
+function L(o){return typeof o==='string'?o:(o[lang]||o.en);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtDate(iso){return new Date(iso+'T00:00:00').toLocaleDateString(lang==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function fmtTime(ts){return new Date(ts).toLocaleString(lang==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+function ageOf(dob){var d=new Date(dob),n=new Date(),a=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a;}
+function initials(name){return name.split(' ').filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();}
+function maskPhone(p){return p.slice(0,5)+' ••••'+p.slice(-1);}
+
+function spark(vals,color){
+  var w=130,h=36,p=4,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),rg=(max-min)||1;
+  var pts=vals.map(function(v,i){return (p+i*(w-2*p)/(vals.length-1)).toFixed(1)+','+(h-p-(v-min)/rg*(h-2*p)).toFixed(1);});
+  var last=pts[pts.length-1].split(',');
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="'+pts.join(' ')+'"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.2" fill="'+color+'"/></svg>';
+}
+
+// ───────────────────────── LANGUAGE ─────────────────────────
+function setLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  $('b-en').classList.toggle('on',l==='en');
+  $('b-hi').classList.toggle('on',l==='hi');
+  document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=t(e.getAttribute('data-i'));});
+  document.querySelectorAll('[data-ip]').forEach(function(e){e.placeholder=t(e.getAttribute('data-ip'));});
+  if($('err').getAttribute('data-k')) $('err').textContent=t($('err').getAttribute('data-k'));
+  if(cur) render();
+}
+
+// ───────────────────────── SEARCH ─────────────────────────
+function setErr(k){var e=$('err');e.setAttribute('data-k',k||'');e.textContent=k?t(k):'';}
+function buildDemo(){
+  $('demo').innerHTML=Object.keys(DB).map(function(id){return '<button onclick="fill(\''+id+'\')">'+id+'</button>';}).join('');
+}
+function buildRecent(){
+  var ids=[];logs.forEach(function(l){if(ids.indexOf(l.id)<0&&DB[l.id])ids.push(l.id);});
+  ids=ids.slice(0,4);
+  $('recentWrap').classList.toggle('hidden',!ids.length);
+  $('recent').innerHTML=ids.map(function(id){return '<button onclick="fill(\''+id+'\')">'+id+' • '+esc(DB[id].name.en.split(' ')[0])+'</button>';}).join('');
+}
+function fill(id){$('pid').value=id;setErr('');}
+function doSearch(){
+  var id=$('pid').value.trim().toUpperCase(), reason=$('reason').value;
+  if(!/^MED-\d{6}$/.test(id)){setErr('errFormat');return;}
+  if(!reason){setErr('errReason');return;}
+  if(!DB[id]){setErr('errNone');return;}
+  setErr('');
+  logs.unshift({ts:Date.now(),id:id,reason:reason});
+  logs=logs.slice(0,50);
+  try{localStorage.setItem('ml_log',JSON.stringify(logs));}catch(e){}
+  cur=DB[id];tab=(reason==='emer')?'emergency':'overview';showPhone=false;
+  $('search').classList.add('hidden');
+  render();
+  window.scrollTo({top:0});
+}
+function newSearch(){
+  cur=null;$('result').classList.add('hidden');$('search').classList.remove('hidden');$('pid').value='';$('reason').value='';setErr('');buildRecent();
+  window.scrollTo({top:0});$('pid').focus();
+}
+function enter(){$('welcome').classList.add('hidden');$('search').classList.remove('hidden');$('pid').focus();}
+function setTab(k){tab=k;render();}
+function togglePhone(){showPhone=!showPhone;render();}
+
+// ───────────────────────── RENDER ─────────────────────────
+function render(){
+  var p=cur;
+  var nm=L(p.name);
+  var ageTxt=ageOf(p.dob)+' '+t('yrs');
+  var sexTxt=t(p.sex==='F'?'female':'male');
+
+  var h='<button class="back" onclick="newSearch()">← '+t('back')+'</button>';
+  h+='<div class="printonly">MediLink • '+t('printedOn')+' '+fmtDate(new Date().toISOString().slice(0,10))+'</div>';
+
+  // alerts
+  if(p.alerts.length){
+    h+='<div class="alerts">'+p.alerts.map(function(a){return '<div class="alert '+(a.lv==='w'?'w':'')+'"><span>⚠️</span><span>'+esc(L(a))+'</span></div>';}).join('')+'</div>';
+  }
+
+  // header card
+  h+='<div class="card"><div class="phead">'+
+    '<div class="avatar">'+esc(initials(p.name.en))+'</div>'+
+    '<div class="pinfo"><div class="pname">'+esc(nm)+'</div>'+
+    '<div class="pmeta">'+ageTxt+' • '+sexTxt+'</div><span class="idtag">'+esc(p.id)+'</span></div>'+
+    '<div class="blood"><b>'+esc(p.blood)+'</b><span>'+t('blood')+'</span></div></div>'+
+    '<div class="tools"><button class="btn s" onclick="window.print()">🖨 '+t('print')+'</button>'+
+    '<button class="btn s" onclick="newSearch()">🔍 '+t('newSearch')+'</button></div></div>';
+
+  // tabs
+  var tabs=[['overview','tabOverview'],['emergency','tabEmergency'],['history','tabHistory'],['meds','tabMeds'],['reports','tabReports'],['log','tabLog']];
+  h+='<div class="tabs" role="tablist">'+tabs.map(function(x){
+    return '<button class="tab'+(x[0]==='emergency'?' em':'')+(tab===x[0]?' on':'')+'" role="tab" onclick="setTab(\''+x[0]+'\')">'+(x[0]==='emergency'?'🚑 ':'')+t(x[1])+'</button>';
+  }).join('')+'</div>';
+
+  h+='<div class="pane'+(tab==='overview'?' on':'')+'">'+paneOverview(p)+'</div>';
+  h+='<div class="pane'+(tab==='emergency'?' on':'')+'">'+paneEmergency(p)+'</div>';
+  h+='<div class="pane'+(tab==='history'?' on':'')+'">'+paneHistory(p)+'</div>';
+  h+='<div class="pane'+(tab==='meds'?' on':'')+'">'+paneMeds(p)+'</div>';
+  h+='<div class="pane'+(tab==='reports'?' on':'')+'">'+paneReports(p)+'</div>';
+  h+='<div class="pane'+(tab==='log'?' on':'')+'">'+paneLog(p)+'</div>';
+  h+='<div class="note" style="text-align:center">'+t('lastUpdated')+': '+fmtDate(p.updated)+'</div>';
+
+  var r=$('result');r.innerHTML=h;r.classList.remove('hidden');
+}
+
+function sevChip(s){return '<span class="chip '+(s==='severe'?'r':s==='moderate'?'a':'g')+'">'+t('sev_'+s)+'</span>';}
+
+function paneOverview(p){
+  var phone=showPhone?p.phone:maskPhone(p.phone);
+  var h='<div class="card"><h2>'+t('personal')+'</h2><div class="grid">'+
+   '<div><div class="f">'+t('name')+'</div><div class="v">'+esc(L(p.name))+'</div></div>'+
+   '<div><div class="f">'+t('dob')+'</div><div class="v">'+fmtDate(p.dob)+' ('+ageOf(p.dob)+' '+t('yrs')+')</div></div>'+
+   '<div><div class="f">'+t('gender')+'</div><div class="v">'+t(p.sex==='F'?'female':'male')+'</div></div>'+
+   '<div><div class="f">'+t('blood')+'</div><div class="v">'+esc(p.blood)+'</div></div>'+
+   '<div><div class="f">'+t('phone')+'</div><div class="v">'+esc(phone)+'<button class="link" onclick="togglePhone()">'+t(showPhone?'hide':'show')+'</button></div></div>'+
+   '<div><div class="f">'+t('insurance')+'</div><div class="v">'+esc(p.insurance)+'</div></div>'+
+   '<div class="full"><div class="f">'+t('address')+'</div><div class="v">'+esc(L(p.address))+'</div></div>'+
+   '<div class="full"><div class="f">'+t(p.child?'guardian':'emergencyContact')+'</div><div class="v">'+esc(L(p.contact.name))+' ('+esc(L(p.contact.rel))+') • '+esc(p.contact.phone)+'</div></div>'+
+  '</div></div>';
+
+  h+='<div class="card"><h2>'+t('allergies')+'</h2>';
+  h+=p.allergies.length?'<div class="chips">'+p.allergies.map(function(a){return '<span class="chip r">'+esc(L(a))+'</span>'+sevChip(a.sev);}).join('')+'</div>':'<div class="chips"><span class="chip g">'+t('noAllergy')+'</span></div>';
+  h+='</div>';
+
+  h+='<div class="card"><h2>'+t('conditions')+'</h2><div class="chips">'+p.conditions.map(function(c){return '<span class="chip">'+esc(L(c))+'</span>';}).join('')+'</div></div>';
+
+  h+='<div class="card"><h2>'+t('vitals')+'</h2><div class="vit">'+
+   '<div><b>'+esc(p.vitals.bp)+'</b><span>'+t('bp')+'</span></div>'+
+   '<div><b>'+p.vitals.pulse+'</b><span>'+t('pulse')+'</span></div>'+
+   '<div><b>'+p.vitals.weight+'</b><span>'+t('weight')+'</span></div></div>'+
+   '<div class="f">'+t('nextAppt')+'</div><div class="v">📅 '+fmtDate(p.next.d)+' • '+esc(p.next.doc)+' • '+esc(L(p.next.dept))+'</div></div>';
+  return h;
+}
+
+function paneEmergency(p){
+  return '<div class="em-card"><div class="em-top"><span>🚑 '+t('emTitle')+'</span><span>'+esc(p.id)+'</span></div><div class="em-body">'+
+   '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="em-blood">'+esc(p.blood)+'</div>'+
+   '<div><div class="pname">'+esc(L(p.name))+'</div><div class="pmeta">'+ageOf(p.dob)+' '+t('yrs')+' • '+t(p.sex==='F'?'female':'male')+'</div></div></div>'+
+   '<div><div class="f">'+t('emAllergy')+'</div><div class="chips" style="margin-top:5px">'+(p.allergies.length?p.allergies.map(function(a){return '<span class="chip r">'+esc(L(a))+'</span>'+sevChip(a.sev);}).join(''):'<span class="chip g">'+t('noAllergy')+'</span>')+'</div></div>'+
+   '<div><div class="f">'+t('emCond')+'</div><div class="chips" style="margin-top:5px">'+p.conditions.map(function(c){return '<span class="chip">'+esc(L(c))+'</span>';}).join('')+'</div></div>'+
+   '<div><div class="f">'+t('emMeds')+'</div><div class="v">'+(p.meds.length?p.meds.map(function(m){return esc(m.n)+' '+esc(m.d);}).join(' • '):t('noMeds'))+'</div></div>'+
+   '<a class="btn p" style="text-decoration:none;text-align:center;display:block" href="tel:'+esc(p.contact.phone.replace(/\s/g,''))+'">📞 '+t('emContact')+': '+esc(L(p.contact.name))+' ('+esc(L(p.contact.rel))+')</a>'+
+  '</div></div>';
+}
+
+function paneHistory(p){
+  var h='<div class="card"><h2>'+t('histTitle')+'</h2><div class="tl">';
+  h+=p.hist.map(function(e){
+    var cls=e.t==='surgery'?'surgery':e.t==='diag'?'diag':'';
+    var lab=e.t==='surgery'?t('tp_surg'):e.t==='diag'?t('tp_diag'):t('tp_visit');
+    return '<div class="tli '+cls+'"><div class="tld">'+fmtDate(e.d)+'<span class="badge '+cls+'">'+lab+'</span></div>'+
+      '<div class="tlt">'+esc(L(e))+'</div><div class="tls">'+t('doctor')+': '+esc(e.doc)+'</div></div>';
+  }).join('');
+  return h+'</div></div>';
+}
+
+function paneMeds(p){
+  var h='<div class="card"><h2>'+t('medsTitle')+'</h2>';
+  if(!p.meds.length) return h+'<div class="empty">'+t('noMeds')+'</div></div>';
+  h+='<div class="tw"><table><tr><th>'+t('med')+'</th><th>'+t('dose')+'</th><th>'+t('when')+'</th></tr>'+
+   p.meds.map(function(m){return '<tr><td><b>'+esc(m.n)+'</b></td><td>'+esc(m.d)+'</td><td>'+t(m.f)+'</td></tr>';}).join('')+'</table></div></div>';
+  return h;
+}
+
+function paneReports(p){
+  var h='<div class="card"><h2>'+t('labs')+'</h2><div class="tw"><table><tr><th>'+t('test')+'</th><th>'+t('result')+'</th><th>'+t('range')+'</th><th>'+t('status')+'</th><th>'+t('trend')+'</th></tr>';
+  h+=p.labs.map(function(x){
+    var st=x.v>x.hi?'hi':x.v<x.lo?'lo':'ok';
+    var txt=st==='hi'?t('high'):st==='lo'?t('low'):t('normal');
+    var col=st==='ok'?'#157F3D':st==='hi'?'#B42318':'#B54708';
+    return '<tr><td><b>'+esc(L(x.t))+'</b></td><td>'+x.v+' '+esc(x.u)+'</td><td>'+x.lo+'–'+x.hi+'</td><td><span class="flag '+st+'">'+txt+'</span></td><td>'+(x.tr?spark(x.tr,col):'—')+'</td></tr>';
+  }).join('')+'</table></div></div>';
+  h+='<div class="card"><h2>'+t('vacc')+'</h2><div class="tw"><table><tr><th>'+t('vaccName')+'</th><th>'+t('given')+'</th></tr>'+
+   p.vacc.map(function(v){return '<tr><td><b>'+esc(L(v.n))+'</b></td><td>'+fmtDate(v.d)+'</td></tr>';}).join('')+'</table></div></div>';
+  return h;
+}
+
+function paneLog(p){
+  var mine=logs.filter(function(l){return l.id===p.id;});
+  var rk={treat:'r_treat',emer:'r_emer',admit:'r_admit',lab:'r_lab'};
+  var h='<div class="card"><h2>'+t('logTitle')+'</h2><div class="tw"><table><tr><th>'+t('time')+'</th><th>'+t('who')+'</th><th>'+t('reason')+'</th></tr>'+
+   mine.map(function(l){return '<tr><td>'+fmtTime(l.ts)+'</td><td>'+t('desk')+'</td><td>'+t(rk[l.reason])+'</td></tr>';}).join('')+'</table></div>'+
+   '<div class="note">'+t('logNote')+'</div></div>';
+  return h;
+}
+
+// ───────────────────────── INIT ─────────────────────────
+buildDemo();buildRecent();
+$('pid').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch();});
+setLang('en');
+</script>
+</body>
+</html>
